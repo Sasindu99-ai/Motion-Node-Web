@@ -27,6 +27,7 @@ export function AppShell({ user, children }: AppShellProps) {
 
   const navItems: NavItem[] = [
     { href: "/dashboard", label: "Overview" },
+    { href: "/devices", label: "Devices" },
     { href: "/account", label: "Account" },
   ];
 

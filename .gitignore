@@ -35,8 +35,11 @@ yarn-error.log*
 !.env.example
 *.key
 *.crt
-*credentials*
-*secret*
+*credentials*.json
+*secret*.json
+credentials.txt
+credentials.yml
+credentials.yaml
 
 # vercel
 .vercel
