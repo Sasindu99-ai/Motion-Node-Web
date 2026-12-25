@@ -4,6 +4,91 @@
  */
 
 export interface paths {
+    "/api/device/v1/config/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Device-authenticated endpoint returning enabled sensors and heartbeat settings. */
+        get: operations["device_v1_config_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/device/v1/heartbeat/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Device-authenticated heartbeat reporting independent acquisition, sync, and power state. */
+        post: operations["device_v1_heartbeat_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/device/v1/sessions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Device-authenticated endpoint to start or reconcile a recording session UUID. */
+        post: operations["device_v1_sessions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/device/v1/sessions/{session_id}/stop/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Device-authenticated endpoint to close a recording session. */
+        post: operations["device_v1_sessions_stop_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/device/v1/telemetry/batches/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Device-authenticated idempotent telemetry batch ingestion endpoint. */
+        post: operations["device_v1_telemetry_batches_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/csrf/": {
         parameters: {
             query?: never;
@@ -12,7 +97,7 @@ export interface paths {
             cookie?: never;
         };
         /** @description Ensure a CSRF cookie is set and return the token for browser clients. */
-        get: operations["auth_csrf_retrieve"];
+        get: operations["v1_auth_csrf_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -31,7 +116,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description Authenticate an active human user by email and password. */
-        post: operations["auth_login_create"];
+        post: operations["v1_auth_login_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -48,7 +133,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description Terminate the current authenticated browser session. */
-        post: operations["auth_logout_create"];
+        post: operations["v1_auth_logout_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -63,7 +148,7 @@ export interface paths {
             cookie?: never;
         };
         /** @description Return the currently authenticated user's profile and role. */
-        get: operations["auth_me_retrieve"];
+        get: operations["v1_auth_me_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -82,7 +167,173 @@ export interface paths {
         get?: never;
         put?: never;
         /** @description Allow an authenticated user to change their own password. */
-        post: operations["auth_password_create"];
+        post: operations["v1_auth_password_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/device-models/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List device models or register a new hardware model with capabilities. */
+        get: operations["v1_device_models_list"];
+        put?: never;
+        /** @description List device models or register a new hardware model with capabilities. */
+        post: operations["v1_device_models_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/device-models/{model_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_device_models_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1_device_models_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/devices/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List authorized devices or register a new device (superadmin only). */
+        get: operations["v1_devices_list"];
+        put?: never;
+        /** @description List authorized devices or register a new device (superadmin only). */
+        post: operations["v1_devices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_devices_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1_devices_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/access-grants/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1_devices_access_grants_list"];
+        put?: never;
+        post: operations["v1_devices_access_grants_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/access-grants/{grant_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["v1_devices_access_grants_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/credentials/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_devices_credentials_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/credentials/rotate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1_devices_credentials_rotate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/quarantined-batches/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Inspect quarantined malformed/unsupported telemetry batches for diagnostics. */
+        get: operations["v1_devices_quarantined_batches_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/sessions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List recording sessions for an authorized device. */
+        get: operations["v1_devices_sessions_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -97,9 +348,112 @@ export interface paths {
             cookie?: never;
         };
         /** @description Public liveness/readiness endpoint verifying database connectivity. */
-        get: operations["health_retrieve"];
+        get: operations["v1_health_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sensor-types/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List canonical sensor types or add a new capability (superadmin write). */
+        get: operations["v1_sensor_types_list"];
+        put?: never;
+        /** @description List canonical sensor types or add a new capability (superadmin write). */
+        post: operations["v1_sensor_types_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sensor-types/{sensor_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1_sensor_types_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Retrieve or update metadata for an authorized recording session. */
+        get: operations["v1_sessions_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Retrieve or update metadata for an authorized recording session. */
+        patch: operations["v1_sessions_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Soft-archive a recording session (owner, manager grant, or superadmin). */
+        post: operations["v1_sessions_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/readings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Query typed samples for a recording session by stream, sequence, time range, and stride. */
+        get: operations["v1_sessions_readings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/unarchive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Restore a soft-archived recording session (owner, manager grant, or superadmin). */
+        post: operations["v1_sessions_unarchive_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -114,10 +468,10 @@ export interface paths {
             cookie?: never;
         };
         /** @description Superadmin endpoint to list and provision user accounts. */
-        get: operations["users_list"];
+        get: operations["v1_users_list"];
         put?: never;
         /** @description Superadmin endpoint to list and provision user accounts. */
-        post: operations["users_create"];
+        post: operations["v1_users_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -132,26 +486,378 @@ export interface paths {
             cookie?: never;
         };
         /** @description Superadmin endpoint to retrieve or update a managed user account. */
-        get: operations["users_retrieve"];
+        get: operations["v1_users_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         /** @description Superadmin endpoint to retrieve or update a managed user account. */
-        patch: operations["users_partial_update"];
+        patch: operations["v1_users_partial_update"];
         trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptedSequencesMap: {
+            imu: components["schemas"]["AcceptedStreamSequences"];
+            gnss: components["schemas"]["AcceptedStreamSequences"];
+            environment: components["schemas"]["AcceptedStreamSequences"];
+        };
+        AcceptedStreamSequences: {
+            first: number | null;
+            last: number | null;
+            inserted: number;
+            deduplicated: number;
+        };
+        /**
+         * @description * `idle` - Idle
+         *     * `recording` - Recording
+         *     * `fault` - Fault
+         * @enum {string}
+         */
+        AcquisitionStateEnum: "idle" | "recording" | "fault";
+        /**
+         * @description * `motion` - Motion
+         *     * `gnss` - GNSS
+         *     * `environment` - Environment
+         *     * `power` - Power
+         *     * `other` - Other
+         * @enum {string}
+         */
+        CategoryEnum: "motion" | "gnss" | "environment" | "power" | "other";
+        CredentialIssuedResponse: {
+            device_token: string;
+            credential: components["schemas"]["DeviceCredentialSummary"];
+        };
+        CredentialRotate: {
+            label?: string;
+        };
         Csrf: {
             csrf_token: string;
+        };
+        Device: {
+            readonly id: number;
+            serial_number: string;
+            name?: string;
+            device_model: number;
+            readonly device_model_code: string;
+            owner?: number | null;
+            /** Format: email */
+            readonly owner_email: string | null;
+            is_simulated?: boolean;
+            registration_state?: components["schemas"]["RegistrationStateEnum"];
+            firmware_version?: string;
+            readonly installed_sensors: components["schemas"]["DeviceSensorRead"][];
+            readonly status: components["schemas"]["DeviceStatus"];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        DeviceAccess: {
+            readonly id: number;
+            device: number;
+            user?: number | null;
+            /** Format: email */
+            readonly user_email: string | null;
+            group?: number | null;
+            readonly group_name: string | null;
+            permission_level?: components["schemas"]["PermissionLevelEnum"];
+            /** Format: date-time */
+            expires_at?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        DeviceAccessCreate: {
+            user?: number | null;
+            group?: number | null;
+            /** @default viewer */
+            permission_level: components["schemas"]["PermissionLevelEnum"];
+            /** Format: date-time */
+            expires_at?: string | null;
+        };
+        DeviceConfigResponse: {
+            device_serial: string;
+            device_model: string;
+            heartbeat_interval_seconds: number;
+            sensors: components["schemas"]["DeviceSensorRead"][];
+        };
+        DeviceCredentialSummary: {
+            readonly id: number;
+            key_id: string;
+            label?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            last_used_at?: string | null;
+            /** Format: date-time */
+            revoked_at?: string | null;
+        };
+        DeviceHeartbeat: {
+            device_serial?: string;
+            firmware_version?: string;
+            acquisition_state?: components["schemas"]["AcquisitionStateEnum"];
+            /** Format: uuid */
+            active_session_id?: string | null;
+            sync_state?: components["schemas"]["SyncStateEnum"];
+            queued_batches?: number;
+            /** Format: date-time */
+            oldest_queued_at?: string | null;
+            /** Format: date-time */
+            last_upload_at?: string | null;
+            last_sync_error?: string;
+            rssi_dbm?: number | null;
+            battery_mv?: number | null;
+            /** Format: double */
+            battery_pct?: number | null;
+            supply_source?: components["schemas"]["SupplySourceEnum"];
+            sensor_faults?: string[];
+        };
+        DeviceModel: {
+            readonly id: number;
+            code: string;
+            name: string;
+            hardware_revision?: string;
+            min_firmware_version?: string;
+            description?: string;
+            is_active?: boolean;
+            readonly capabilities: components["schemas"]["DeviceModelSensorRead"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        DeviceModelSensorInput: {
+            sensor_type: string;
+            /** @default false */
+            is_optional: boolean;
+            /** Format: double */
+            nominal_rate_hz?: number | null;
+            /** @default  */
+            unit: string;
+            /** @default  */
+            notes: string;
+        };
+        DeviceModelSensorRead: {
+            readonly id: number;
+            readonly sensor_code: string;
+            readonly sensor_name: string;
+            readonly category: string;
+            is_optional?: boolean;
+            /** Format: double */
+            nominal_rate_hz?: number | null;
+            unit?: string;
+            notes?: string;
+        };
+        DeviceModelWrite: {
+            code: string;
+            name: string;
+            /** @default  */
+            hardware_revision: string;
+            /** @default  */
+            min_firmware_version: string;
+            /** @default  */
+            description: string;
+            /** @default true */
+            is_active: boolean;
+            capabilities?: components["schemas"]["DeviceModelSensorInput"][];
+        };
+        DeviceRegister: {
+            serial_number: string;
+            /** @default  */
+            name: string;
+            device_model: string;
+            owner?: number | null;
+            /** @default false */
+            is_simulated: boolean;
+            /** @default  */
+            firmware_version: string;
+            /** @default true */
+            auto_populate_sensors: boolean;
+            installed_sensors?: components["schemas"]["DeviceSensorInput"][];
+        };
+        DeviceRegisterResponse: {
+            device: components["schemas"]["Device"];
+            device_token: string;
+            credential: components["schemas"]["DeviceCredentialSummary"];
+        };
+        DeviceSensorInput: {
+            sensor_type: string;
+            /** @default default */
+            channel: string;
+            /** @default  */
+            unit: string;
+            /** Format: double */
+            configured_rate_hz?: number | null;
+            /** @default true */
+            is_enabled: boolean;
+        };
+        DeviceSensorRead: {
+            readonly id: number;
+            readonly sensor_code: string;
+            readonly sensor_name: string;
+            channel?: string;
+            unit?: string;
+            /** Format: double */
+            configured_rate_hz?: number | null;
+            is_enabled?: boolean;
+        };
+        DeviceSessionStart: {
+            /** Format: uuid */
+            session_id: string;
+            device_serial?: string;
+            /** Format: date-time */
+            started_at_utc?: string | null;
+            started_monotonic_us?: number | null;
+            /** @default  */
+            title: string;
+            /** @default  */
+            firmware_version: string;
+            metadata?: unknown;
+        };
+        DeviceSessionStop: {
+            device_serial?: string;
+            /** Format: date-time */
+            stopped_at_utc?: string | null;
+            stopped_monotonic_us?: number | null;
+            /** @default false */
+            fault_closed: boolean;
+        };
+        DeviceStatus: {
+            readonly is_online: boolean;
+            /** Format: date-time */
+            last_heartbeat_at?: string | null;
+            acquisition_state?: components["schemas"]["AcquisitionStateEnum"];
+            /** Format: uuid */
+            active_session_id?: string | null;
+            sync_state?: components["schemas"]["SyncStateEnum"];
+            queued_batches?: number;
+            /** Format: date-time */
+            oldest_queued_at?: string | null;
+            /** Format: date-time */
+            last_upload_at?: string | null;
+            last_sync_error?: string;
+            rssi_dbm?: number | null;
+            battery_mv?: number | null;
+            /** Format: double */
+            battery_pct?: number | null;
+            supply_source?: components["schemas"]["SupplySourceEnum"];
+            sensor_faults?: unknown;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        EnvironmentSampleInput: {
+            sequence: number;
+            time_monotonic_us: number;
+            /** Format: date-time */
+            time_utc?: string | null;
+            /** Format: double */
+            pressure_pa?: number | null;
+            /** Format: double */
+            temperature_c?: number | null;
+            /** Format: double */
+            relative_humidity_pct?: number | null;
+        };
+        EnvironmentalSample: {
+            /** Format: int64 */
+            sequence: number;
+            /** Format: int64 */
+            time_monotonic_us: number;
+            /** Format: date-time */
+            time_utc?: string | null;
+            /** Format: double */
+            pressure_pa?: number | null;
+            /** Format: double */
+            temperature_c?: number | null;
+            /** Format: double */
+            relative_humidity_pct?: number | null;
+        };
+        GnssFix: {
+            /** Format: int64 */
+            sequence: number;
+            /** Format: int64 */
+            time_monotonic_us: number;
+            /** Format: date-time */
+            time_utc?: string | null;
+            /** Format: double */
+            lat_deg?: number | null;
+            /** Format: double */
+            lon_deg?: number | null;
+            /** Format: double */
+            alt_m?: number | null;
+            /** Format: double */
+            speed_m_s?: number | null;
+            fix_quality?: number;
+            satellites?: number | null;
+            /** Format: double */
+            hdop?: number | null;
+        };
+        GnssFixInput: {
+            sequence: number;
+            time_monotonic_us: number;
+            /** Format: date-time */
+            time_utc?: string | null;
+            /** Format: double */
+            lat_deg?: number | null;
+            /** Format: double */
+            lon_deg?: number | null;
+            /** Format: double */
+            alt_m?: number | null;
+            /** Format: double */
+            speed_m_s?: number | null;
+            /** @default 0 */
+            fix_quality: number;
+            satellites?: number | null;
+            /** Format: double */
+            hdop?: number | null;
         };
         HealthResponse: {
             status: string;
             database: string;
+        };
+        ImuSample: {
+            /** Format: int64 */
+            sequence: number;
+            /** Format: int64 */
+            time_monotonic_us: number;
+            /** Format: date-time */
+            time_utc?: string | null;
+            /** Format: double */
+            accel_x_m_s2: number;
+            /** Format: double */
+            accel_y_m_s2: number;
+            /** Format: double */
+            accel_z_m_s2: number;
+            /** Format: double */
+            gyro_x_rad_s: number;
+            /** Format: double */
+            gyro_y_rad_s: number;
+            /** Format: double */
+            gyro_z_rad_s: number;
+            /** Format: double */
+            mag_x_ut?: number | null;
+            /** Format: double */
+            mag_y_ut?: number | null;
+            /** Format: double */
+            mag_z_ut?: number | null;
+            /** Format: double */
+            quat_w?: number | null;
+            /** Format: double */
+            quat_x?: number | null;
+            /** Format: double */
+            quat_y?: number | null;
+            /** Format: double */
+            quat_z?: number | null;
+        };
+        ImuSampleInput: {
+            sequence: number;
+            time_monotonic_us: number;
+            /** Format: date-time */
+            time_utc?: string | null;
+            accel_m_s2: number[];
+            gyro_rad_s: number[];
+            mag_uT?: number[] | null;
+            quat_wxyz?: number[] | null;
         };
         Login: {
             /** Format: email */
@@ -177,12 +883,105 @@ export interface components {
             current_password: string;
             new_password: string;
         };
+        PatchedDeviceModelUpdate: {
+            name?: string;
+            hardware_revision?: string;
+            min_firmware_version?: string;
+            description?: string;
+            is_active?: boolean;
+            capabilities?: components["schemas"]["DeviceModelSensorInput"][];
+        };
+        PatchedDeviceUpdate: {
+            name?: string;
+            owner?: number | null;
+            registration_state?: components["schemas"]["RegistrationStateEnum"];
+            firmware_version?: string;
+            is_simulated?: boolean;
+            installed_sensors?: components["schemas"]["DeviceSensorInput"][];
+        };
         PatchedManagedUserUpdate: {
             first_name?: string;
             last_name?: string;
             role?: components["schemas"]["RoleEnum"];
             is_active?: boolean;
         };
+        PatchedRecordingSessionUpdate: {
+            title?: string;
+            notes?: string;
+        };
+        PatchedSensorType: {
+            readonly id?: number;
+            code?: string;
+            name?: string;
+            category?: components["schemas"]["CategoryEnum"];
+            default_unit?: string;
+            description?: string;
+            is_provisional?: boolean;
+            /** Format: date-time */
+            readonly created_at?: string;
+        };
+        /**
+         * @description * `viewer` - Viewer
+         *     * `operator` - Operator
+         *     * `manager` - Manager
+         * @enum {string}
+         */
+        PermissionLevelEnum: "viewer" | "operator" | "manager";
+        QuarantinedBatch: {
+            readonly id: number;
+            readonly device: number;
+            /** Format: uuid */
+            readonly batch_id: string | null;
+            /** Format: uuid */
+            readonly session_id: string | null;
+            readonly schema_version: number | null;
+            readonly reason_code: string;
+            readonly error_detail: unknown;
+            readonly raw_payload: unknown;
+            /** Format: date-time */
+            readonly received_at: string;
+        };
+        RecordingSession: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly device: number;
+            readonly device_serial: string;
+            readonly state: components["schemas"]["StateEnum"];
+            readonly title: string;
+            readonly notes: string;
+            /** Format: date-time */
+            readonly started_at_utc: string | null;
+            /** Format: date-time */
+            readonly stopped_at_utc: string | null;
+            readonly started_monotonic_us: number | null;
+            readonly stopped_monotonic_us: number | null;
+            readonly firmware_version: string;
+            readonly metadata: unknown;
+            readonly batch_count: number;
+            readonly imu_sample_count: number;
+            readonly gnss_sample_count: number;
+            readonly environment_sample_count: number;
+            readonly first_monotonic_us: number | null;
+            readonly last_monotonic_us: number | null;
+            /** Format: double */
+            readonly effective_imu_rate_hz: number | null;
+            readonly is_archived: boolean;
+            /** Format: date-time */
+            readonly archived_at: string | null;
+            readonly archived_by: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description * `provisioned` - Provisioned
+         *     * `active` - Active
+         *     * `suspended` - Suspended
+         *     * `decommissioned` - Decommissioned
+         * @enum {string}
+         */
+        RegistrationStateEnum: "provisioned" | "active" | "suspended" | "decommissioned";
         /**
          * @description * `user` - User
          *     * `staff` - Staff
@@ -190,6 +989,87 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "user" | "staff" | "superadmin";
+        SensorType: {
+            readonly id: number;
+            code: string;
+            name: string;
+            category?: components["schemas"]["CategoryEnum"];
+            default_unit?: string;
+            description?: string;
+            is_provisional?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        SessionReadingsResponse: {
+            /** Format: uuid */
+            session_id: string;
+            stream: components["schemas"]["StreamEnum"];
+            count: number;
+            downsample_stride: number;
+            next_sequence: number | null;
+            imu?: components["schemas"]["ImuSample"][];
+            gnss?: components["schemas"]["GnssFix"][];
+            environment?: components["schemas"]["EnvironmentalSample"][];
+        };
+        /**
+         * @description * `open` - Open
+         *     * `closed` - Closed
+         *     * `fault_closed` - Fault Closed
+         * @enum {string}
+         */
+        StateEnum: "open" | "closed" | "fault_closed";
+        /**
+         * @description * `imu` - imu
+         *     * `gnss` - gnss
+         *     * `environment` - environment
+         * @enum {string}
+         */
+        StreamEnum: "imu" | "gnss" | "environment";
+        /**
+         * @description * `unknown` - Unknown
+         *     * `battery` - Battery
+         *     * `external` - External
+         *     * `charging` - Charging
+         * @enum {string}
+         */
+        SupplySourceEnum: "unknown" | "battery" | "external" | "charging";
+        /**
+         * @description * `idle` - Idle
+         *     * `uploading` - Uploading
+         *     * `backlog` - Backlog
+         *     * `error` - Error
+         * @enum {string}
+         */
+        SyncStateEnum: "idle" | "uploading" | "backlog" | "error";
+        TelemetryBatchAck: {
+            /** Format: uuid */
+            batch_id: string;
+            /** Format: uuid */
+            session_id: string;
+            schema_version: number;
+            batch_sequence: number;
+            duplicate: boolean;
+            accepted_sequences: components["schemas"]["AcceptedSequencesMap"];
+        };
+        TelemetryBatchUpload: {
+            schema_version: number;
+            device_serial: string;
+            /** Format: uuid */
+            session_id: string;
+            /** Format: uuid */
+            batch_id: string;
+            batch_sequence: number;
+            first_sample_sequence?: number | null;
+            last_sample_sequence?: number | null;
+            /** Format: date-time */
+            created_at_device_utc?: string | null;
+            samples: components["schemas"]["TelemetrySamplesInput"];
+        };
+        TelemetrySamplesInput: {
+            imu?: components["schemas"]["ImuSampleInput"][];
+            gnss?: components["schemas"]["GnssFixInput"][];
+            environment?: components["schemas"]["EnvironmentSampleInput"][];
+        };
         User: {
             readonly id: number;
             /**
@@ -219,7 +1099,207 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    auth_csrf_retrieve: {
+    device_v1_config_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceConfigResponse"];
+                };
+            };
+        };
+    };
+    device_v1_heartbeat_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeviceHeartbeat"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceHeartbeat"];
+                "multipart/form-data": components["schemas"]["DeviceHeartbeat"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceStatus"];
+                };
+            };
+        };
+    };
+    device_v1_sessions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceSessionStart"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceSessionStart"];
+                "multipart/form-data": components["schemas"]["DeviceSessionStart"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"];
+                };
+            };
+            /** @description Serial or session belongs to another device */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Session is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    device_v1_sessions_stop_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeviceSessionStop"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceSessionStop"];
+                "multipart/form-data": components["schemas"]["DeviceSessionStop"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"];
+                };
+            };
+            /** @description Serial or session belongs to another device */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Session not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Session is archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    device_v1_telemetry_batches_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelemetryBatchUpload"];
+                "application/x-www-form-urlencoded": components["schemas"]["TelemetryBatchUpload"];
+                "multipart/form-data": components["schemas"]["TelemetryBatchUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelemetryBatchAck"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelemetryBatchAck"];
+                };
+            };
+            /** @description Validation error or unsupported schema_version */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Device serial or session ownership mismatch */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Batch ID conflict or archived session */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Batch payload exceeds size limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_auth_csrf_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -238,7 +1318,7 @@ export interface operations {
             };
         };
     };
-    auth_login_create: {
+    v1_auth_login_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -277,7 +1357,7 @@ export interface operations {
             };
         };
     };
-    auth_logout_create: {
+    v1_auth_logout_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -295,7 +1375,7 @@ export interface operations {
             };
         };
     };
-    auth_me_retrieve: {
+    v1_auth_me_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -314,7 +1394,7 @@ export interface operations {
             };
         };
     };
-    auth_password_create: {
+    v1_auth_password_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -338,7 +1418,352 @@ export interface operations {
             };
         };
     };
-    health_retrieve: {
+    v1_device_models_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceModel"][];
+                };
+            };
+        };
+    };
+    v1_device_models_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceModelWrite"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceModelWrite"];
+                "multipart/form-data": components["schemas"]["DeviceModelWrite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceModel"];
+                };
+            };
+        };
+    };
+    v1_device_models_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceModel"];
+                };
+            };
+        };
+    };
+    v1_device_models_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDeviceModelUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDeviceModelUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedDeviceModelUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceModel"];
+                };
+            };
+        };
+    };
+    v1_devices_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"][];
+                };
+            };
+        };
+    };
+    v1_devices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRegister"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceRegister"];
+                "multipart/form-data": components["schemas"]["DeviceRegister"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceRegisterResponse"];
+                };
+            };
+        };
+    };
+    v1_devices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    v1_devices_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDeviceUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDeviceUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedDeviceUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    v1_devices_access_grants_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceAccess"][];
+                };
+            };
+        };
+    };
+    v1_devices_access_grants_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeviceAccessCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceAccessCreate"];
+                "multipart/form-data": components["schemas"]["DeviceAccessCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceAccess"];
+                };
+            };
+        };
+    };
+    v1_devices_access_grants_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+                grant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_devices_credentials_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    v1_devices_credentials_rotate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CredentialRotate"];
+                "application/x-www-form-urlencoded": components["schemas"]["CredentialRotate"];
+                "multipart/form-data": components["schemas"]["CredentialRotate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CredentialIssuedResponse"];
+                };
+            };
+        };
+    };
+    v1_devices_quarantined_batches_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuarantinedBatch"][];
+                };
+            };
+        };
+    };
+    v1_devices_sessions_list: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+                state?: string;
+            };
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"][];
+                };
+            };
+        };
+    };
+    v1_health_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -366,7 +1791,196 @@ export interface operations {
             };
         };
     };
-    users_list: {
+    v1_sensor_types_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensorType"][];
+                };
+            };
+        };
+    };
+    v1_sensor_types_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SensorType"];
+                "application/x-www-form-urlencoded": components["schemas"]["SensorType"];
+                "multipart/form-data": components["schemas"]["SensorType"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensorType"];
+                };
+            };
+        };
+    };
+    v1_sensor_types_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sensor_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSensorType"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSensorType"];
+                "multipart/form-data": components["schemas"]["PatchedSensorType"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensorType"];
+                };
+            };
+        };
+    };
+    v1_sessions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"];
+                };
+            };
+        };
+    };
+    v1_sessions_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRecordingSessionUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRecordingSessionUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedRecordingSessionUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"];
+                };
+            };
+        };
+    };
+    v1_sessions_archive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"];
+                };
+            };
+        };
+    };
+    v1_sessions_readings_retrieve: {
+        parameters: {
+            query?: {
+                downsample_stride?: number;
+                end_monotonic_us?: number;
+                limit?: number;
+                since_sequence?: number;
+                start_monotonic_us?: number;
+                stream?: "environment" | "gnss" | "imu";
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReadingsResponse"];
+                };
+            };
+        };
+    };
+    v1_sessions_unarchive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"];
+                };
+            };
+        };
+    };
+    v1_users_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -385,7 +1999,7 @@ export interface operations {
             };
         };
     };
-    users_create: {
+    v1_users_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -410,7 +2024,7 @@ export interface operations {
             };
         };
     };
-    users_retrieve: {
+    v1_users_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -431,7 +2045,7 @@ export interface operations {
             };
         };
     };
-    users_partial_update: {
+    v1_users_partial_update: {
         parameters: {
             query?: never;
             header?: never;

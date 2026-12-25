@@ -1,7 +1,13 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/account", "/admin"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/devices",
+  "/sessions",
+  "/account",
+  "/admin",
+];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -24,5 +30,11 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/account/:path*", "/admin/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/devices/:path*",
+    "/sessions/:path*",
+    "/account/:path*",
+    "/admin/:path*",
+  ],
 };
