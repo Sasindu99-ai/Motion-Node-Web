@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getServerMe } from "@/lib/api/auth";
 import { getServerDevice } from "@/lib/api/devices";
 import { getServerSession, getServerSessionReadings } from "@/lib/api/sessions";
 
@@ -24,7 +25,10 @@ export default async function SessionDetailPage({ params }: SessionPageProps) {
   const cookieStore = await cookies();
   const cookieHeader = cookieStore.toString();
 
-  const session = await getServerSession(id, cookieHeader);
+  const [session, me] = await Promise.all([
+    getServerSession(id, cookieHeader),
+    getServerMe(cookieHeader),
+  ]);
   if (!session) {
     return (
       <Card className="max-w-lg">
@@ -96,6 +100,7 @@ export default async function SessionDetailPage({ params }: SessionPageProps) {
       configuredImuRateHz={imuSensor?.configured_rate_hz ?? null}
       hasGnss={hasGnss}
       hasEnvironment={hasEnvironment}
+      currentUserRole={me?.role ?? "user"}
     />
   );
 }
