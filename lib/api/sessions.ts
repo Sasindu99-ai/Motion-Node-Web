@@ -1,18 +1,26 @@
-import { apiFetch, serverApiFetch } from "./client";
+import { apiDownload, apiFetch, serverApiFetch } from "./client";
 import type { components } from "./types";
 
 export type RecordingSession = components["schemas"]["RecordingSession"];
 export type SessionState = components["schemas"]["StateEnum"];
 export type StreamName = components["schemas"]["StreamEnum"];
+export type BulkSessionActionType = components["schemas"]["ActionEnum"];
+export type BulkSessionActionResponse =
+  components["schemas"]["BulkSessionActionResponse"];
 export type SessionReadingsResponse =
   components["schemas"]["SessionReadingsResponse"];
 export type ImuSample = components["schemas"]["ImuSample"];
 export type GnssFix = components["schemas"]["GnssFix"];
 export type EnvironmentalSample = components["schemas"]["EnvironmentalSample"];
+export type SessionExportFormat = "csv" | "json";
 
 export interface ListSessionsOptions {
+  deviceId?: number;
   state?: SessionState;
   includeArchived?: boolean;
+  archivedOnly?: boolean;
+  search?: string;
+  limit?: number;
 }
 
 export interface ReadingsQueryParams {
@@ -24,13 +32,31 @@ export interface ReadingsQueryParams {
   downsample_stride?: number;
 }
 
+export interface SessionExportOptions {
+  exportFormat: SessionExportFormat;
+  stream?: StreamName;
+  startMonotonicUs?: number;
+  endMonotonicUs?: number;
+}
+
 function buildSessionsQuery(options?: ListSessionsOptions): string {
   const params = new URLSearchParams();
+  if (options?.deviceId !== undefined) {
+    params.set("device_id", String(options.deviceId));
+  }
   if (options?.state) {
     params.set("state", options.state);
   }
-  if (options?.includeArchived) {
+  if (options?.archivedOnly) {
+    params.set("archived_only", "true");
+  } else if (options?.includeArchived) {
     params.set("include_archived", "true");
+  }
+  if (options?.search?.trim()) {
+    params.set("search", options.search.trim());
+  }
+  if (options?.limit !== undefined) {
+    params.set("limit", String(options.limit));
   }
   const qs = params.toString();
   return qs ? `?${qs}` : "";
@@ -55,6 +81,24 @@ function buildReadingsQuery(params: ReadingsQueryParams): string {
     qs.set("downsample_stride", String(params.downsample_stride));
   }
   return `?${qs.toString()}`;
+}
+
+export async function listSessions(
+  options?: ListSessionsOptions
+): Promise<RecordingSession[]> {
+  return apiFetch<RecordingSession[]>(
+    `/sessions/${buildSessionsQuery(options)}`
+  );
+}
+
+export async function listServerSessions(
+  cookieHeader: string,
+  options?: ListSessionsOptions
+): Promise<RecordingSession[] | null> {
+  return serverApiFetch<RecordingSession[]>(
+    `/sessions/${buildSessionsQuery(options)}`,
+    cookieHeader
+  );
 }
 
 export async function listDeviceSessions(
@@ -99,6 +143,85 @@ export async function updateSession(
     method: "PATCH",
     body: JSON.stringify(input),
   });
+}
+
+export async function archiveSession(
+  sessionId: string
+): Promise<RecordingSession> {
+  return apiFetch<RecordingSession>(`/sessions/${sessionId}/archive/`, {
+    method: "POST",
+  });
+}
+
+export async function unarchiveSession(
+  sessionId: string
+): Promise<RecordingSession> {
+  return apiFetch<RecordingSession>(`/sessions/${sessionId}/unarchive/`, {
+    method: "POST",
+  });
+}
+
+export async function bulkSessionAction(
+  sessionIds: string[],
+  action: BulkSessionActionType
+): Promise<BulkSessionActionResponse> {
+  return apiFetch<BulkSessionActionResponse>("/sessions/bulk-action/", {
+    method: "POST",
+    body: JSON.stringify({
+      session_ids: sessionIds,
+      action,
+    }),
+  });
+}
+
+export async function deleteSession(sessionId: string): Promise<void> {
+  await apiFetch<void>(`/sessions/${sessionId}/`, {
+    method: "DELETE",
+  });
+}
+
+export async function downloadSessionExport(
+  sessionId: string,
+  options: SessionExportOptions
+): Promise<string> {
+  const params = new URLSearchParams();
+  params.set("export_format", options.exportFormat);
+  if (options.stream) {
+    params.set("stream", options.stream);
+  }
+  if (options.startMonotonicUs !== undefined) {
+    params.set("start_monotonic_us", String(options.startMonotonicUs));
+  }
+  if (options.endMonotonicUs !== undefined) {
+    params.set("end_monotonic_us", String(options.endMonotonicUs));
+  }
+
+  const shortId = sessionId.slice(0, 8);
+  const fallback =
+    options.exportFormat === "csv"
+      ? `motionnode_${shortId}_${options.stream ?? "imu"}.csv`
+      : `motionnode_${shortId}.json`;
+
+  const { blob, filename } = await apiDownload(
+    `/sessions/${sessionId}/export/?${params.toString()}`,
+    fallback
+  );
+
+  if (
+    typeof document !== "undefined" &&
+    typeof URL.createObjectURL === "function"
+  ) {
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(objectUrl);
+  }
+
+  return filename;
 }
 
 export async function getSessionReadings(

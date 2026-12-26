@@ -391,6 +391,23 @@ export interface paths {
         patch: operations["v1_sensor_types_partial_update"];
         trace?: never;
     };
+    "/api/v1/sessions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Cross-device historical session browser scoped by user authorization. */
+        get: operations["v1_sessions_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{session_id}/": {
         parameters: {
             query?: never;
@@ -398,14 +415,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Retrieve or update metadata for an authorized recording session. */
+        /** @description Retrieve, update metadata, or permanently purge an authorized recording session. */
         get: operations["v1_sessions_retrieve"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** @description Retrieve, update metadata, or permanently purge an authorized recording session. */
+        delete: operations["v1_sessions_destroy"];
         options?: never;
         head?: never;
-        /** @description Retrieve or update metadata for an authorized recording session. */
+        /** @description Retrieve, update metadata, or permanently purge an authorized recording session. */
         patch: operations["v1_sessions_partial_update"];
         trace?: never;
     };
@@ -420,6 +438,23 @@ export interface paths {
         put?: never;
         /** @description Soft-archive a recording session (owner, manager grant, or superadmin). */
         post: operations["v1_sessions_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/export/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Stream unit-preserving CSV or JSON telemetry exports for a recording session. */
+        get: operations["v1_sessions_export_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -454,6 +489,23 @@ export interface paths {
         put?: never;
         /** @description Restore a soft-archived recording session (owner, manager grant, or superadmin). */
         post: operations["v1_sessions_unarchive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/bulk-action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Atomic bulk archive or restore endpoint for up to 100 recording sessions. */
+        post: operations["v1_sessions_bulk_action_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -518,6 +570,21 @@ export interface components {
          * @enum {string}
          */
         AcquisitionStateEnum: "idle" | "recording" | "fault";
+        /**
+         * @description * `archive` - archive
+         *     * `unarchive` - unarchive
+         * @enum {string}
+         */
+        ActionEnum: "archive" | "unarchive";
+        BulkSessionAction: {
+            session_ids: string[];
+            action: components["schemas"]["ActionEnum"];
+        };
+        BulkSessionActionResponse: {
+            action: components["schemas"]["ActionEnum"];
+            updated_count: number;
+            sessions: components["schemas"]["RecordingSession"][];
+        };
         /**
          * @description * `motion` - Motion
          *     * `gnss` - GNSS
@@ -1862,6 +1929,32 @@ export interface operations {
             };
         };
     };
+    v1_sessions_list: {
+        parameters: {
+            query?: {
+                archived_only?: boolean;
+                device_id?: number;
+                include_archived?: boolean;
+                limit?: number;
+                search?: string;
+                state?: "closed" | "fault_closed" | "open";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingSession"][];
+                };
+            };
+        };
+    };
     v1_sessions_retrieve: {
         parameters: {
             query?: never;
@@ -1880,6 +1973,47 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RecordingSession"];
                 };
+            };
+        };
+    };
+    v1_sessions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Archived session permanently deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Superadmin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Session not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Session must be archived before deletion */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1931,6 +2065,40 @@ export interface operations {
             };
         };
     };
+    v1_sessions_export_retrieve: {
+        parameters: {
+            query?: {
+                end_monotonic_us?: number;
+                export_format?: "csv" | "json";
+                start_monotonic_us?: number;
+                stream?: "environment" | "gnss" | "imu";
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Streaming CSV or JSON telemetry export attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Session not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     v1_sessions_readings_retrieve: {
         parameters: {
             query?: {
@@ -1977,6 +2145,45 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RecordingSession"];
                 };
+            };
+        };
+    };
+    v1_sessions_bulk_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkSessionAction"];
+                "application/x-www-form-urlencoded": components["schemas"]["BulkSessionAction"];
+                "multipart/form-data": components["schemas"]["BulkSessionAction"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkSessionActionResponse"];
+                };
+            };
+            /** @description Caller lacks archive permission on one or more sessions */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description One or more sessions were not found in caller scope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

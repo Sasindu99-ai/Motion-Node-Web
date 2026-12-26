@@ -1,15 +1,42 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SessionMonitor } from "@/components/sessions/session-monitor";
 import type { ImuSample, RecordingSession } from "@/lib/api/sessions";
 
+const replaceMock = vi.fn();
+const refreshMock = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    replace: replaceMock,
+    refresh: refreshMock,
+  }),
+}));
+
 const getSessionMock = vi.fn();
 const getSessionReadingsMock = vi.fn();
+const downloadSessionExportMock = vi.fn();
+const updateSessionMock = vi.fn();
+const archiveSessionMock = vi.fn();
+const unarchiveSessionMock = vi.fn();
+const deleteSessionMock = vi.fn();
 
 vi.mock("@/lib/api/sessions", () => ({
   getSession: (...args: unknown[]) => getSessionMock(...args),
   getSessionReadings: (...args: unknown[]) => getSessionReadingsMock(...args),
+  downloadSessionExport: (...args: unknown[]) =>
+    downloadSessionExportMock(...args),
+  updateSession: (...args: unknown[]) => updateSessionMock(...args),
+  archiveSession: (...args: unknown[]) => archiveSessionMock(...args),
+  unarchiveSession: (...args: unknown[]) => unarchiveSessionMock(...args),
+  deleteSession: (...args: unknown[]) => deleteSessionMock(...args),
 }));
 
 const baseSession: RecordingSession = {
@@ -68,8 +95,15 @@ const sample1: ImuSample = {
 describe("SessionMonitor", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    replaceMock.mockReset();
+    refreshMock.mockReset();
     getSessionMock.mockReset();
     getSessionReadingsMock.mockReset();
+    downloadSessionExportMock.mockReset();
+    updateSessionMock.mockReset();
+    archiveSessionMock.mockReset();
+    unarchiveSessionMock.mockReset();
+    deleteSessionMock.mockReset();
   });
 
   afterEach(() => {
@@ -147,5 +181,66 @@ describe("SessionMonitor", () => {
       vi.advanceTimersByTime(3200);
     });
     expect(getSessionReadingsMock).not.toHaveBeenCalled();
+  });
+
+  it("applies time window and stride query, pauses live polling, and exports CSV with bounds", async () => {
+    vi.useRealTimers();
+    getSessionReadingsMock.mockResolvedValue({
+      session_id: baseSession.id,
+      stream: "imu",
+      count: 1,
+      downsample_stride: 5,
+      next_sequence: 1,
+      imu: [sample1],
+    });
+    downloadSessionExportMock.mockResolvedValue(
+      "motionnode_MN-A1_11111111_imu.csv"
+    );
+
+    render(
+      <SessionMonitor
+        initialSession={baseSession}
+        initialImu={[sample0, sample1]}
+        initialGnss={[]}
+        initialEnvironment={[]}
+        configuredImuRateHz={200}
+        hasGnss={false}
+        hasEnvironment={false}
+        currentUserRole="user"
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText("Start (s)"), {
+      target: { value: "1.5" },
+    });
+    fireEvent.change(screen.getByLabelText("End (s)"), {
+      target: { value: "4.0" },
+    });
+    fireEvent.change(screen.getByLabelText("Stride"), {
+      target: { value: "5" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply Window" }));
+
+    await waitFor(() => {
+      expect(getSessionReadingsMock).toHaveBeenCalledWith(baseSession.id, {
+        stream: "imu",
+        start_monotonic_us: 1_500_000,
+        end_monotonic_us: 4_000_000,
+        downsample_stride: 5,
+        limit: 600,
+      });
+      expect(screen.getByText("Window active (5x)")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "IMU CSV" }));
+
+    await waitFor(() => {
+      expect(downloadSessionExportMock).toHaveBeenCalledWith(baseSession.id, {
+        exportFormat: "csv",
+        stream: "imu",
+        startMonotonicUs: 1_500_000,
+        endMonotonicUs: 4_000_000,
+      });
+    });
   });
 });

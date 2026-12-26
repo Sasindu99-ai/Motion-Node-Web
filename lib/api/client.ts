@@ -133,6 +133,30 @@ export async function apiFetch<T>(
   return (await response.json()) as T;
 }
 
+export async function apiDownload(
+  path: string,
+  fallbackFilename: string
+): Promise<{ blob: Blob; filename: string }> {
+  const response = await fetch(buildUrl(path), {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const quotedMatch = disposition.match(/filename="([^"]+)"/i);
+  const plainMatch = disposition.match(/filename=([^;\s]+)/i);
+  const filename =
+    quotedMatch?.[1] ??
+    plainMatch?.[1]?.replace(/^"|"$/g, "") ??
+    fallbackFilename;
+  const blob = await response.blob();
+  return { blob, filename };
+}
+
 export async function serverApiFetch<T>(
   path: string,
   cookieHeader: string

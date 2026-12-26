@@ -40,7 +40,7 @@ describe("AppShell", () => {
     logoutMock.mockReset();
   });
 
-  it("shows Devices link for all roles and Users link only for superadmin", () => {
+  it("shows Devices and Sessions links for all roles and Users link only for superadmin", () => {
     const { rerender } = render(
       <AppShell user={makeUser("user")}>
         <div>content</div>
@@ -49,6 +49,10 @@ describe("AppShell", () => {
     expect(screen.getByRole("link", { name: "Devices" })).toHaveAttribute(
       "href",
       "/devices"
+    );
+    expect(screen.getByRole("link", { name: "Sessions" })).toHaveAttribute(
+      "href",
+      "/sessions"
     );
     expect(
       screen.queryByRole("link", { name: "Users" })
@@ -63,6 +67,10 @@ describe("AppShell", () => {
       "href",
       "/devices"
     );
+    expect(screen.getByRole("link", { name: "Sessions" })).toHaveAttribute(
+      "href",
+      "/sessions"
+    );
     expect(
       screen.queryByRole("link", { name: "Users" })
     ).not.toBeInTheDocument();
@@ -75,6 +83,10 @@ describe("AppShell", () => {
     expect(screen.getByRole("link", { name: "Devices" })).toHaveAttribute(
       "href",
       "/devices"
+    );
+    expect(screen.getByRole("link", { name: "Sessions" })).toHaveAttribute(
+      "href",
+      "/sessions"
     );
     expect(screen.getByRole("link", { name: "Users" })).toHaveAttribute(
       "href",
