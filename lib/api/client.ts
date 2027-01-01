@@ -24,8 +24,12 @@ export function getApiBaseUrl(): string {
   return process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 }
 
-function buildUrl(path: string): string {
-  const baseUrl = getApiBaseUrl().replace(/\/+$/, "");
+export function getServerApiBaseUrl(): string {
+  return process.env.INTERNAL_API_BASE_URL || getApiBaseUrl();
+}
+
+function buildUrl(path: string, baseUrlOverride?: string): string {
+  const baseUrl = (baseUrlOverride ?? getApiBaseUrl()).replace(/\/+$/, "");
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   return `${baseUrl}${normalizedPath}`;
 }
@@ -162,7 +166,7 @@ export async function serverApiFetch<T>(
   cookieHeader: string
 ): Promise<T | null> {
   try {
-    const response = await fetch(buildUrl(path), {
+    const response = await fetch(buildUrl(path, getServerApiBaseUrl()), {
       method: "GET",
       cache: "no-store",
       headers: {
