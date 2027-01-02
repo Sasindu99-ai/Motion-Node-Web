@@ -1,0 +1,128 @@
+name: Frontend CD (prod)
+
+on:
+  push:
+    branches: [prod]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-frontend-prod
+  cancel-in-progress: false
+
+jobs:
+  quality-gate:
+    name: Quality Gate & Docker Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify OpenAPI TypeScript types currency
+        run: |
+          npm run gen:api
+          if ! git diff --exit-code lib/api/types.d.ts; then
+            echo "ERROR: lib/api/types.d.ts is out of date with schema.yml. Run 'npm run gen:api' and commit." >&2
+            exit 1
+          fi
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Format check (Prettier)
+        run: npm run format:check
+
+      - name: Typecheck (TypeScript)
+        run: npm run typecheck
+
+      - name: Unit tests (Vitest)
+        run: npm test
+
+      - name: Production build (Next.js)
+        env:
+          NEXT_PUBLIC_API_BASE_URL: https://api.example.com/api/v1
+        run: npm run build
+
+      - name: Validate production compose & Docker build
+        run: |
+          echo "NEXT_PUBLIC_API_BASE_URL=https://api.example.com/api/v1" > .env
+          docker compose -f docker-compose.prod.yml config -q
+          rm -f .env
+          docker build --build-arg NEXT_PUBLIC_API_BASE_URL=https://api.example.com/api/v1 -t motionnode-web:ci-check .
+
+  deploy:
+    name: Deploy to VPS (prod)
+    needs: quality-gate
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Deploy over SSH (build-on-VPS with automatic rollback)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          KEY_FILE="$(mktemp)"
+          trap 'rm -f "${KEY_FILE}"' EXIT
+          printf '%s\n' "${SSH_PRIVATE_KEY}" > "${KEY_FILE}"
+          chmod 600 "${KEY_FILE}"
+
+          PORT="${SSH_PORT:-22}"
+          ssh -i "${KEY_FILE}" -p "${PORT}" \
+            -o StrictHostKeyChecking=accept-new \
+            -o BatchMode=yes \
+            "${SSH_USER}@${SSH_HOST}" \
+            "DEPLOY_PATH='${DEPLOY_PATH}' bash -s" <<'EOF'
+          set -euo pipefail
+          cd "${DEPLOY_PATH}"
+
+          git fetch origin prod
+          git checkout prod
+          git pull --ff-only origin prod
+
+          HAD_PREVIOUS=0
+          if docker image inspect motionnode-web:latest >/dev/null 2>&1; then
+            docker tag motionnode-web:latest motionnode-web:rollback-backup
+            HAD_PREVIOUS=1
+          fi
+
+          docker compose -f docker-compose.prod.yml build --no-cache
+          docker compose -f docker-compose.prod.yml up -d --force-recreate
+
+          FRONTEND_PORT="$(grep -E '^FRONTEND_PORT=' .env | tail -n1 | cut -d'=' -f2- || true)"
+          FRONTEND_PORT="${FRONTEND_PORT:-3000}"
+
+          HEALTH_OK=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS "http://127.0.0.1:${FRONTEND_PORT}/api/health" >/dev/null; then
+              echo "Health check passed on attempt ${attempt}."
+              HEALTH_OK=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [[ "${HEALTH_OK}" -ne 1 ]]; then
+            echo "ERROR: Health check failed! Collecting recent logs..." >&2
+            docker compose -f docker-compose.prod.yml logs --tail=50 >&2
+            if [[ "${HAD_PREVIOUS}" -eq 1 ]]; then
+              echo "Rolling back to motionnode-web:rollback-backup..." >&2
+              docker tag motionnode-web:rollback-backup motionnode-web:latest
+              docker compose -f docker-compose.prod.yml up -d --no-build --force-recreate
+            fi
+            exit 1
+          fi
+          EOF
